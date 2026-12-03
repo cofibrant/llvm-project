@@ -754,7 +754,7 @@ void ScheduleDAGDependencyBuilder::MemopFrontier::clear() {
 }
 
 bool ScheduleDAGDependencyBuilder::shouldUpdate(const MemopFrontier &F) const {
-  if (!Opts.store_sequencing)
+  if (DAG.MF.getProperties().hasNoVRegs() || !Opts.store_sequencing)
     return false;
   return F.size() >= Opts.store_sequencing_max_frontier_size;
 }
@@ -762,7 +762,7 @@ bool ScheduleDAGDependencyBuilder::shouldUpdate(const MemopFrontier &F) const {
 bool ScheduleDAGDependencyBuilder::shouldUpdate(
     const UnanalyzableMemopFrontier &UF,
     const UnderlyingObjectsVector &Objs) const {
-  if (!Opts.store_sequencing)
+  if (DAG.MF.getProperties().hasNoVRegs() || !Opts.store_sequencing)
     return false;
   return shouldUpdate(UF.Frontier) || !UF.Frontier.SequencingStore ||
          UF.SeenSequencingLoad || UF.escapesBaseObjects(Objs);
